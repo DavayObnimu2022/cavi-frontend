@@ -1,17 +1,28 @@
 import { useState } from 'react'
+
 import defaultImage from '../assets/default-image.svg'
 import defaultVideo from '../assets/default-video.mp4'
+import { resolveMediaUrl } from '../utils/media'
 
-interface ServiceMediaProps {
-  imageUrl?: string
-  videoUrl?: string
+interface PatientGroupMediaProps {
+  imageUrl?: string | null
+  videoUrl?: string | null
   title: string
   variant: 'feed' | 'grid'
 }
 
-export default function ServiceMedia({ imageUrl, videoUrl, title, variant }: ServiceMediaProps) {
-  const [imageSrc, setImageSrc] = useState(imageUrl || defaultImage)
-  const [videoSrc, setVideoSrc] = useState(videoUrl || defaultVideo)
+export default function PatientGroupMedia({
+  imageUrl,
+  videoUrl,
+  title,
+  variant,
+}: PatientGroupMediaProps) {
+  const [imageSrc, setImageSrc] = useState(
+    resolveMediaUrl(imageUrl) || defaultImage,
+  )
+  const [videoSrc, setVideoSrc] = useState(
+    resolveMediaUrl(videoUrl) || defaultVideo,
+  )
 
   if (variant === 'grid') {
     return (

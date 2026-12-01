@@ -1,12 +1,37 @@
 import type { ReactNode } from 'react'
 import { Nav, Navbar } from 'react-bootstrap'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+
+import { logoutRequest } from '../api/auth'
+import { resetFilter } from '../slices/filterSlice'
+import { fetchPatientGroupFeed } from '../slices/patientGroupsSlice'
+import { clearUser, setAuthLoading } from '../slices/userSlice'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import LoadingOverlay from './LoadingOverlay'
 
 interface AppLayoutProps {
   children: ReactNode
 }
 
 export default function AppLayout({ children }: AppLayoutProps) {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { user, isAuthenticated, loading: authLoading } = useAppSelector(
+    (state) => state.user,
+  )
+  const groupLoading = useAppSelector((state) => state.patientGroups.loading)
+
+  const handleLogout = async () => {
+    dispatch(setAuthLoading(true))
+
+    await logoutRequest().catch(() => undefined)
+
+    dispatch(clearUser())
+    dispatch(resetFilter())
+    navigate('/feed')
+    void dispatch(fetchPatientGroupFeed())
+  }
+
   return (
     <div className="app-shell">
       <div className="phone">
@@ -40,17 +65,40 @@ export default function AppLayout({ children }: AppLayoutProps) {
             <NavLink to="/feed" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
               Лента
             </NavLink>
-            <Nav.Link disabled title="Доступно после входа">
-              Добавление
-            </Nav.Link>
+
+            {isAuthenticated ? (
+              <NavLink to="/add" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Добавление
+              </NavLink>
+            ) : (
+              <Nav.Link disabled title="Доступно после входа">
+                Добавление
+              </Nav.Link>
+            )}
+
             <NavLink to="/grid" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
               Плитка
             </NavLink>
-            <Nav.Link disabled title="Доступно после входа">
-              Вход
-            </Nav.Link>
+
+            {isAuthenticated ? (
+              <button
+                type="button"
+                className="nav-link auth-nav"
+                disabled={authLoading}
+                onClick={handleLogout}
+              >
+                <span className="auth-name">{user?.username}</span>
+                <span>Выход</span>
+              </button>
+            ) : (
+              <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Вход
+              </NavLink>
+            )}
           </Nav>
         </Navbar>
+
+        <LoadingOverlay show={groupLoading || authLoading} />
       </div>
     </div>
   )

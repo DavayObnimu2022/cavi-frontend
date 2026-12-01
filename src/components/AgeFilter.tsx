@@ -1,18 +1,24 @@
 import type { FormEvent } from 'react'
 import { Button, Form } from 'react-bootstrap'
 
-export interface ServiceFilterValues {
-  minAge: number
-  maxAge: number
+export interface AgeFilterValues {
+  ageMin: number
+  ageMax: number
 }
 
-interface ServiceFilterProps {
-  values: ServiceFilterValues
-  onChange: (values: ServiceFilterValues) => void
+interface AgeFilterProps {
+  values: AgeFilterValues
+  loading?: boolean
+  onChange: (values: AgeFilterValues) => void
   onApply: () => void
 }
 
-export default function ServiceFilter({ values, onChange, onApply }: ServiceFilterProps) {
+export default function AgeFilter({
+  values,
+  loading = false,
+  onChange,
+  onApply,
+}: AgeFilterProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     onApply()
@@ -21,7 +27,7 @@ export default function ServiceFilter({ values, onChange, onApply }: ServiceFilt
   return (
     <Form className="filter-card" onSubmit={handleSubmit}>
       <div className="filter-labels">
-        Возраст: <span>{values.minAge}</span> – <span>{values.maxAge}</span>
+        Возраст: <span>{values.ageMin}</span> – <span>{values.ageMax}</span>
       </div>
 
       <div className="slider-row">
@@ -30,16 +36,16 @@ export default function ServiceFilter({ values, onChange, onApply }: ServiceFilt
           min={0}
           max={100}
           step={1}
-          value={values.minAge}
+          value={values.ageMin}
           aria-label="Минимальный возраст"
           onChange={(event) =>
             onChange({
               ...values,
-              minAge: Math.min(Number(event.target.value), values.maxAge),
+              ageMin: Math.min(Number(event.target.value), values.ageMax),
             })
           }
         />
-        <span className="slider-value">{values.minAge}</span>
+        <span className="slider-value">{values.ageMin}</span>
       </div>
 
       <div className="slider-row">
@@ -48,20 +54,20 @@ export default function ServiceFilter({ values, onChange, onApply }: ServiceFilt
           min={0}
           max={100}
           step={1}
-          value={values.maxAge}
+          value={values.ageMax}
           aria-label="Максимальный возраст"
           onChange={(event) =>
             onChange({
               ...values,
-              maxAge: Math.max(Number(event.target.value), values.minAge),
+              ageMax: Math.max(Number(event.target.value), values.ageMin),
             })
           }
         />
-        <span className="slider-value">{values.maxAge}</span>
+        <span className="slider-value">{values.ageMax}</span>
       </div>
 
       <div className="filter-actions">
-        <Button type="submit" className="filter-btn">
+        <Button type="submit" className="filter-btn" disabled={loading}>
           Применить
         </Button>
       </div>

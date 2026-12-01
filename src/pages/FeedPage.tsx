@@ -1,60 +1,85 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { services } from '../collections/services'
-import FeedCard from '../components/FeedCard'
+import { useEffect } from 'react'
+import { Alert } from 'react-bootstrap'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
-function findServiceIndex(serviceId: string | null) {
-  if (!serviceId) {
-    return 0
-  }
-
-  const index = services.findIndex((service) => service.id === serviceId)
-  return index >= 0 ? index : 0
-}
-
-interface FeedState {
-  requestedId: string | null
-  offset: number
-}
+import PatientGroupFeedCard from '../components/PatientGroupFeedCard'
+import {
+  fetchPatientGroupFeed,
+  setPatientGroupLike,
+} from '../slices/patientGroupsSlice'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
 
 export default function FeedPage() {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const requestedId = searchParams.get('service')
-  const [feedState, setFeedState] = useState<FeedState>(() => ({ requestedId, offset: 0 }))
-  const [likedById, setLikedById] = useState<Record<string, boolean>>({})
 
-  if (feedState.requestedId !== requestedId) {
-    setFeedState({ requestedId, offset: 0 })
-  }
-
-  const baseIndex = findServiceIndex(feedState.requestedId)
-  const currentIndex =
-    services.length === 0 ? 0 : (baseIndex + feedState.offset) % services.length
-  const currentService = services[currentIndex]
+  const { feedItem, source, loading, error } = useAppSelector(
+    (state) => state.patientGroups,
+  )
+  const { isAuthenticated } = useAppSelector((state) => state.user)
 
   useEffect(() => {
-    document.title = currentService ? `${currentService.title} — CAVI` : 'Лента — CAVI'
-  }, [currentService])
+    const id = requestedId ? Number(requestedId) : undefined
+    dispatch(fetchPatientGroupFeed(id ? { id } : {}))
+  }, [dispatch, requestedId])
 
-  if (!currentService) {
-    return <p className="empty-state">Нет опубликованных услуг</p>
+  useEffect(() => {
+    document.title = feedItem ? `${feedItem.title} — CAVI` : 'Лента — CAVI'
+  }, [feedItem])
+
+  if (!feedItem) {
+    return (
+      <div className="feed-wrapper">
+        {error ? (
+          <Alert variant="danger" className="source-alert">
+            {error}
+          </Alert>
+        ) : (
+          <p className="empty-state">
+            {loading ? 'Загрузка ленты…' : 'Нет опубликованных групп пациентов'}
+          </p>
+        )}
+      </div>
+    )
   }
 
-  const liked = Boolean(likedById[currentService.id])
+  const handleLike = () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+
+    void dispatch(
+      setPatientGroupLike({
+        id: feedItem.id,
+        like: !feedItem.is_liked,
+      }),
+    )
+  }
 
   return (
     <div className="feed-wrapper">
-      <FeedCard
-        service={currentService}
-        liked={liked}
-        onLike={() =>
-          setLikedById((previous) => ({
-            ...previous,
-            [currentService.id]: !previous[currentService.id],
-          }))
-        }
+      {source === 'mock' ? (
+        <Alert variant="warning" className="source-alert">
+          Бэкенд недоступен — показаны демонстрационные данные для гостя.
+        </Alert>
+      ) : null}
+
+      {error ? (
+        <Alert variant="danger" className="source-alert">
+          {error}
+        </Alert>
+      ) : null}
+
+      <PatientGroupFeedCard
+        group={feedItem}
+        onLike={handleLike}
         onNext={() =>
-          setFeedState((previous) => ({ ...previous, offset: previous.offset + 1 }))
+          void dispatch(
+            fetchPatientGroupFeed({ id: feedItem.id, next: true }),
+          )
         }
       />
     </div>

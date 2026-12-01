@@ -1,28 +1,33 @@
 import { Badge, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import type { Service } from '../collections/services'
-import ServiceMedia from './ServiceMedia'
+
+import type { PatientGroup } from '../types/patientGroup'
+import PatientGroupMedia from './PatientGroupMedia'
 import { AgeIcon, ArrowRightIcon, HeartIcon, PulseIcon, SoundIcon } from './icons'
 
-interface FeedCardProps {
-  service: Service
-  liked: boolean
+interface PatientGroupFeedCardProps {
+  group: PatientGroup
   onLike: () => void
   onNext: () => void
 }
 
-export default function FeedCard({ service, liked, onLike, onNext }: FeedCardProps) {
-  const likes = service.likes + (liked ? 1 : 0)
+export default function PatientGroupFeedCard({
+  group,
+  onLike,
+  onNext,
+}: PatientGroupFeedCardProps) {
+  const liked = Boolean(group.is_liked)
+  const likes = group.likes_count ?? 0
 
   return (
     <article className="feed-card">
       <div className="video-wrapper">
-        <ServiceMedia
-          key={service.id}
+        <PatientGroupMedia
+          key={group.id}
           variant="feed"
-          imageUrl={service.imageUrl}
-          videoUrl={service.videoUrl}
-          title={service.title}
+          imageUrl={group.image_url}
+          videoUrl={group.video_url}
+          title={group.title}
         />
 
         <div className="video-top-left">
@@ -39,15 +44,15 @@ export default function FeedCard({ service, liked, onLike, onNext }: FeedCardPro
             <Badge className="feed-chip">
               <AgeIcon />
               <span className="feed-chip-text">
-                <span className="chip-val">{service.age ?? '—'}</span>
+                <span className="chip-val">{group.age ?? '—'}</span>
                 <span className="chip-unit">лет</span>
               </span>
             </Badge>
             <Badge className="feed-chip">
               <PulseIcon />
               <span className="feed-chip-text">
-                <span className="chip-val">{service.pressure ?? '—'}</span>
-                <span className="chip-unit">мм</span>
+                <span className="chip-val">{group.pressure ?? '—'}</span>
+                <span className="chip-unit">мм рт. ст.</span>
               </span>
             </Badge>
           </div>
@@ -56,20 +61,25 @@ export default function FeedCard({ service, liked, onLike, onNext }: FeedCardPro
             type="button"
             className={liked ? 'action-circle liked' : 'action-circle'}
             onClick={onLike}
-            aria-label="Поставить лайк"
+            aria-label={liked ? 'Убрать лайк' : 'Поставить лайк'}
           >
             <HeartIcon className="heart" />
             <span className="likes-num">{likes}</span>
           </Button>
 
-          <Button type="button" className="action-circle" onClick={onNext} aria-label="Следующая услуга">
+          <Button
+            type="button"
+            className="action-circle"
+            onClick={onNext}
+            aria-label="Следующая группа пациентов"
+          >
             <ArrowRightIcon className="arrow" />
           </Button>
         </div>
 
         <div className="feed-bottom">
-          <div className="feed-title">{service.title}</div>
-          <div className="feed-desc">{service.description}</div>
+          <div className="feed-title">{group.title}</div>
+          <div className="feed-desc">{group.description}</div>
           <Link to="/grid" className="feed-more">
             Ещё
           </Link>
