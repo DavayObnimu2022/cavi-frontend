@@ -886,3 +886,61 @@
     border-radius: 0;
   }
 }
+
+@media (min-width: 576px) {
+  .phone {
+    width: 520px;
+  }
+
+  .add-form {
+    max-width: 420px;
+  }
+
+  .grid-card .service-media-image {
+    height: 130px;
+  }
+}
+
+@media (min-width: 768px) {
+  .phone {
+    width: 700px;
+    height: min(860px, calc(100dvh - 32px));
+  }
+
+  .add-form {
+    max-width: 520px;
+  }
+
+  .feed-card {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .grid-card .service-media-image {
+    height: 140px;
+  }
+
+  .grid-card .card-title {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .phone {
+    width: 960px;
+  }
+
+  .grid-card .service-media-image {
+    height: 160px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .phone {
+    width: 1120px;
+  }
+
+  .grid-card .service-media-image {
+    height: 180px;
+  }
+}

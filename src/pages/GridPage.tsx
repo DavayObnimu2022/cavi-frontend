@@ -42,7 +42,7 @@ export default function GridPage() {
         onApply={() => dispatch(fetchPatientGroups())}
       />
 
-      {source === 'mock' ? (
+      {import.meta.env.DEV && source === 'mock' ? (
         <Alert variant="warning" className="source-alert">
           Бэкенд недоступен — показаны демонстрационные данные для гостя.
         </Alert>
@@ -62,7 +62,14 @@ export default function GridPage() {
               : 'Нет групп пациентов по выбранным фильтрам'}
           </p>
         ) : (
-          <Row xs={2} className="g-3 grid-container">
+          <Row
+            xs={2}
+            sm={2}
+            md={3}
+            lg={4}
+            xl={5}
+            className="g-3 grid-container"
+          >
             {items.map((group) => (
               <Col key={group.id}>
                 <PatientGroupCard

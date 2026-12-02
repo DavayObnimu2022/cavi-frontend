@@ -61,7 +61,7 @@ export default function FeedPage() {
 
   return (
     <div className="feed-wrapper">
-      {source === 'mock' ? (
+      {import.meta.env.DEV && source === 'mock' ? (
         <Alert variant="warning" className="source-alert">
           Бэкенд недоступен — показаны демонстрационные данные для гостя.
         </Alert>
